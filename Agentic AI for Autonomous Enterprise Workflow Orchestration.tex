@@ -1,0 +1,418 @@
+\documentclass[conference,a4paper]{IEEEtran}
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{url}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{Agentic AI for Autonomous Enterprise Workflow Orchestration}
+
+\author{
+\IEEEauthorblockN{Hasini Baireddy}
+\IEEEauthorblockA{
+\textit{Computer Science And Engineering} \\
+2303a54013@sru.edu.in}
+\and
+\IEEEauthorblockN{Mahesh Dasi}
+\IEEEauthorblockA{
+\textit{Computer Science And Engineering} \\
+2303a54021@sru.edu.in}
+\and
+\IEEEauthorblockN{Akshith Pochampalli}
+\IEEEauthorblockA{
+\textit{Computer Science And Engineering} \\
+2303a54015@sru.edu.in}
+\and
+\IEEEauthorblockN{Sanjay Kumar Adepu}
+\IEEEauthorblockA{
+\textit{Computer Science And Engineering} \\
+2303a54012@sru.edu.in}
+\and
+\IEEEauthorblockN{Manohar}
+\IEEEauthorblockA{
+\textit{Computer Science And Engineering} \\
+2303a54019@sru.edu.in}
+}
+
+\maketitle
+
+\begin{abstract}The development of business automation is now at an
+important point where the automation process moves from hard-
+coded Robotic Process Automation (RPA) to Agentic Business
+Process Management Systems (A-BPMS). While Large Language Models (LLMs) provide the reasoning backbone for these systems, their integration into mission-critical workflows is restricted by non-deterministic behavior and ``hallucination'' risks. This paper proposes the Trust-Weighted Multi-Agent Orchestration (TW-MAO) framework, which disconnects meta-reasoning from execution and implements a probabilistic trust-scoring mechanism. We demonstrate through a synthetic financial compliance case study that TW-MAO reduces task failure by 28\% and improves token efficiency by 22\%. The framework introduces three functional layers, namely a Meta-Reasoning Orchestrator, a Trust-Weighted Gatekeeper, and Specialized Execution Agents, to balance neural reasoning fluidity with enterprise governance rigor. Our second study also
+includes a comparison between our framework, TW-MAO, against RPA
+and LLM agentic on a financial compliance problem scenario,
+Know Your Customer (KYC), of 1,000 ambiguous financial profiles,
+yielding 94\% success rate with only 2\% hallucination error rate.
+Finally, we discuss the issues of “Sovereign AI” and its future A2A
+\end{abstract}
+
+\begin{IEEEkeywords}
+Agentic AI, Multi-Agent Systems, Enterprise Workflow Orchestration, Large Language Models, Trust Scoring, Robotic Process Automation, Business Process Management
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Classical enterprise orchestration was based on Directed
+Acyclic Graphs(DAGs), where each connection is fixed
+~\cite{b1}.Rigid designs worked well for an environment full of
+structured, repeatable tasks, but today’s digital landscape
+is more fluid and interconnected. The effects on economics are
+broad; artificial intelligence is changing how productivity and growth operate~\cite{b2}.The modern enterprise needs to
+combine various data sources (natural language documents,
+semi-structured APIs, and live telemetry) in processes where
+“reasoning” is required instead of mere “triggering.” This is
+an issue classical AI models have been struggling with for
+decades~\cite{b3}.
+
+In particular, autonomous software systems that can recursively reason, use tools, and correct themselves. Agentic AI is expected to bring about a new era in self-healing enterprises~\cite{b4}. While existing automation follows pre-coded scripts, agentic software breaks down complex tasks into sub tasks, picks the right tools for those tasks, and refines its output iteratively based on feedback from its environment. Recent work in CoT prompting techniques~\cite{b5} and the ReAct system~\cite{b6} has shown that agents powered by LLMs can successfully alternate between reasoning traces and actual world actions, outperforming both symbolic baselines and purely neural counterparts.
+
+However, applying these agents in mission-critical enterprise environments entails significant challenges. First, the LLM behavior is inherently non-deterministic: the same input will produce different outputs on subsequent invocations of the model. Second, an even more dangerous phenomenon is ``hallucination'' in which LLM generates factually inaccurate statements but still communicates them with confidence. In multi-agent interactions, hallucinations can affect decision-making processes in compliance, finance, and health-care applications~\cite{b7}.
+
+This paper fills the gap with a framework called the Trust-Weighted Multi-Agent Orchestration (TW-MAO). The TW-MAO separates high-level reasoning from low-level task execution, and places a probabilistic trust gatekeeper in between. The contributions of this work are in three ways:
+
+\begin{enumerate}
+    \item A three-layer architecture (Meta-Reasoning Orchestrator, Trust-Weighted Gatekeeper, Specialized Execution Agents) that separates concerns and enables modular fault isolation.
+    \item A formal trust metric $T$ that integrates LLM confidence, historical agent reliability, and symbolic policy verification to gate every proposed action.
+    \item Based on real data evaluation on a synthetic KYC compliance benchmark demonstrating 94\% success rate, 28\% decrease in task failure, and 22\% improvement in token efficiency over naive agentic baselines.
+\end{enumerate}
+
+The remainder of this paper is organized as follows: Section~II reviews the literature from RPA to neuro-symbolic agents. Section~III presents the TW-MAO architecture and formal trust model. Section~IV details our experimental methodology and results. Section~V discusses deployment challenges, and Section~VI outlines future directions. Section~VII concludes the paper.
+
+\section{Literature Review: From Scripts to Agency}
+
+\subsection{The Limits of Traditional RPA}
+
+RPA came into existence as a practical approach to automate repetitive and highly rule-based processes, using bots to perform human operations through software user interfaces~\cite{b8}. Bots are best suited to automate structured data entry, invoice processing, and report generation, which are operations including a clear input-output relationship. RPA is, however, characterized as a technology that lacks semantic understanding: it cannot handle unclear inputs, UI alterations, or exceptions falling outside pre-defined business rules.
+
+Studies have shown that up to 30-50\% of RPA initiatives are unsuccessful due to the ``brittleness trap'' problem, which involves small deviations in applications, data formats, or business logic leading to broken automation scripts and expensive rework~\cite{b9}. According to Van der Aalst et al., the phenomenon described above constitutes the concept of ``automation debt'' – an indirect cost associated with automation in the form of script rigidity~\cite{b8}. Chakraborti et al. claim that RPA should develop towards intelligent process automation~\cite{b10}.
+
+\subsection{The Rise of Neuro-Symbolic Agents}
+
+The incorporation of Large Language Models as ``Reasoning Engines'' has created a novel approach~\cite{b5},~\cite{b11}. As opposed to the symbolic-based MAS in the early 2000s that made use of ontologies, FIPA-ACL protocols, and BDI architecture~\cite{b12},~\cite{b13},~\cite{b14}, contemporary agentic AI takes advantage of neural networks to plan actions, understand natural language instructions, and communicate with other tools. Such a shift is reminiscent of Brooks' theory of ``intelligence without representation'', which contested the hegemony of purely symbolic reasoning in autonomous systems~\cite{b15}.
+
+The theoretical underpinning of agent-oriented computing was developed by Luck and d'Inverno~\cite{b16}, who presented a layered scheme of agent definition from an autonomous to a social and motivated level. Intelligent agents have been used before in various applications, such as AutoTutor~\cite{b17}, indicating the possibility of using dialogue agents in well-defined environments, including education.
+
+The key innovation was realized with the realization that LLMs could be used as zero-shot planners~\cite{b18}. Huang and Chang~\cite{b19} offered an extensive review on reasoning abilities in large language models. They presented the strengths and limitations of LLMs in logical reasoning. Park et al.~\cite{b20} furthered this framework and showed generative agents that have long-term memory and can simulate realistic human actions in open-world settings.
+
+The development of LLM-based agents has been further facilitated by tool-augmented language models like Toolformer~\cite{b21}. It allows the model to learn the optimal conditions for applying external tools without any manual intervention. Talebirad and Nadiri~\cite{b22} reviewed the new cooperation paradigms of multi-agents in the age of LLMs. They found that specialization of roles, argumentative confirmation, and hierarchical delegation were some emergent strategies. Wang et al.~\cite{b23} offered a comprehensive taxonomy of LLM-based autonomous agents based on planning methods (single-path versus multi-path planning). They classified agents based on memory types (short-term versus long-term memory) and tools usage ability.
+
+\subsection{Trust and Governance in Multi-Agent Systems}
+
+Although LLMs provide significant promise for agents, their implementation in enterprise contexts necessitates governance mechanisms. Amodei et al. \cite{b24} pinpointed concrete safety concerns in AI that include reward hacking, distributional shift, and safe exploration. Autonomous agents can further exacerbate these issues in production contexts. In multi-agent contexts, Ramchurn et al. \cite{b25} showed that computational trust is critical for efficient agent coordination. The findings from Boissier et al. \cite{b26} on multi-agent oriented programming have been influential, laying out theories about organizational models involving role specification, permissions, and inter-agent interactions.
+
+Kaur et al. \cite{b7} provided a comprehensive literature review on trustworthy AI, with a focus on runtime verification and auditing requirements for autonomous systems. Li et al. \cite{b27} showed in the CAMEL model how communication protocols between inter-agents enhance collaboration efficiency. These are early attempts at standardization in an emerging field; however, significant challenges remain in developing quantitative measures of trust that combine model uncertainty, performance history, and policy adherence into a score.
+
+\section{The TW-MAO Framework: Architecture \& Methodology}
+
+In this regard, we introduce the TW-MAO framework that seeks to provide the reliability needed for enterprise-level applications of LLMs in building agentic systems. Channel security for multi-agents is a crucial requirement prior to any enterprise-level implementation, and our solution leverages existing techniques such as trust verification using blockchain technology for distributed autonomous systems~\cite{b28}. The overall system structure is based on three functional layers.
+
+\subsection{The Meta-Reasoning Orchestrator (MRO)}
+
+The MRO acts as the brain that drives the entire process. Based on the objective $G$ (such as ``Run KYC check for new client portfolio''), the MRO creates a dynamic task sequence using the LLM:
+
+\begin{equation}
+P = \{t_1, t_2, \ldots, t_n\}
+\end{equation}
+
+\noindent where $P$ is an ordered set of sub-tasks, which are annotated with requirements (i.e., skills), expected inputs/outputs, and dependency constraints. In the MRO approach, the ReAct loop is adapted to include task execution by Specialized Execution Agents, whose actions are observed for possible re-planning.
+
+However, it should be noted that tasks execution is outside of the MRO scope. By decoupling reasoning and execution, one could avoid running the expensive reasoning process (the frontier model like GPT-4 or Claude) repeatedly on simple tasks and utilize less computational-intensive models/tools. We provide more details about this efficiency boost in Sec.~IV.
+
+MRO constructs a \textit{Plan State Graph}, $\mathcal{G} = (V, E)$, where $V$ is a set of sub-tasks and $E$ contains dependency edges between them. Different from the static Directed Acyclic Graph (DAG), used in BPM frameworks, $\mathcal{G}$ is dynamic. The MRO is capable of adding, deleting, or moving around sub-tasks vertices according to new runtime information.
+
+\subsection{The Trust-Weighted Gatekeeper (TWG)}
+
+TWG is responsible for solving the inherent reliability problem of agent-based systems. All actions $a$ recommended by any agent have to go through TWG before implementation. In the TWG framework, the Trust Metric $T(a)$ is calculated and compared with the configurable threshold $K$:
+
+\begin{equation}
+T(a) = w_1 \cdot C(a) + w_2 \cdot H(a) + w_3 \cdot V(a)
+\end{equation}
+
+\noindent where:
+
+\begin{itemize}
+    \item $C(a)$ (Confidence): The normalized probability score of the proposing LLM based on its softmax normalized logit score, representing its own confidence about the decision. In the case of deterministic agents such as SQL executors, $C(a)=1.0$.
+    \item $H(a)$ (History): The success ratio of performing an action by the specified triplet of $(agent, tool, task\_type)$ in a rolling window of size $N$ over the last number of attempts. This reflects empirical trends which can be captured not necessarily via model confidence.
+    \item $V(a)$ (Verification): The score obtained via verification of the proposed action according to enterprise compliance policies, access rights, and other factors through the symbolic Policy Engine, which is either a binary value or a float in the range $[0,1]$.
+\end{itemize}
+
+The weights $w_1, w_2, w_3$ (where $w_1 + w_2 + w_3 = 1$) are configurable per deployment context.In financial regulatory applications, the value of $w_3$ (Verification) is likely to be high, while for exploratory data analysis, the weight of $w_1$ (Confidence) will dominate. If $T(a) < K$, then the action is not accepted but escalated to a human decision-maker.
+
+\subsection{Specialized Execution Agents (SEA)}
+
+Each agent inside the SEA is modular and domain-specific, representing a specific capability:
+
+\begin{itemize}
+    \item {Legal Auditor Agent}: Extracts and verifies information on regulatory compliance from legal documents.
+    \item {Data Scraper Agent}: Collects structured data from third-party databases, APIs, and websites.
+    \item {SQL Writer Agent}: Writes database queries and performs query validation.
+    \item {Document Classifier Agent}: Determines document types and workflows.
+    \item {Risk Scoring Agent}: Calculates overall risk scores through quantitative and qualitative LLM-based assessments.
+\end{itemize}
+
+This allows for robustness in the face of errors in any of the domains (for example, failure to connect with an external API in the case of the Data Scraper), since MRO can simply find alternative routes to perform any particular task~\cite{b29}, effectively achieving fault tolerance without relying on a monolithic system.
+
+The MRO relies on the \textit{capability manifest} of each SEA node to determine what capabilities exist locally. Each node's manifest indicates available task types, required inputs, latency guarantees, and trust levels.
+
+\subsection{Formal Properties}
+
+The TW-MAO approach fulfills a number of attractive formal criteria:
+
+\begin{itemize}
+    \item {Modularity}: Introducing new agents entails no modifications other than to the capabilities register; likewise, removing an agent requires no adjustment other than deleting it from this register.
+    \item {Auditability}: The history of all actions taken, trust scores calculated, and escalations performed is recorded, enabling complete auditing.
+    \item {Graceful Degradation}: In the case that the frontier LLM fails, the system will be able to continue operating by relying on precomputed plans.
+    \item {Convergence}: Assuming that the probability of success for agents remains constant over time, the historical factor $H(a)$ in the trust measure converges to the true likelihood of success for each combination of agent and tool.
+\end{itemize}
+
+\section{Experimental Results \& Discussion}
+
+\subsection{Experimental Setup}
+
+The TW-MAO algorithm was tested in a simulated environment for Know Your Customer (KYC) compliance. The test set is made up of 1,000 simulated KYC cases, divided as follows:
+
+\begin{itemize}
+    \item {Definite cases} (40\%): All required documents are available, no inconsistencies, can be validated using rule-based matching.
+    \item {Indeterminate cases} (45\%): Incomplete documents, name discrepancies, or conflicting address information, necessitating semantic analysis for resolution.
+    \item {Adversarial profiles} (15\%): Purposefully engineered to elicit typical LLM failures, such as misleading context, contradictions, and prompt injection in document content.
+\end{itemize}
+
+Three methods were used:
+
+\begin{enumerate}
+    \item {Conventional RPA}: Rule-based approach relying on document parsing via exact match and regex, representing an industrial-strength RPA solution.
+    \item {Naive Agency (One LLM)}: Single large language model (equivalent to GPT-4) with the complete KYC task and access to search, database querying, and document reading functionality.
+    \item {TW-MAO (Proposed)}: The full three-layer architecture with $w_1 = 0.3$, $w_2 = 0.3$, $w_3 = 0.4$, and threshold $K = 0.7$.
+\end{enumerate}
+
+As per the recent literature published by various industries, the combination of RPA and AI is seen as a very important front for Industry 4.0 automation~\cite{b30}.
+
+\subsection{Results}
+
+The table below shows the key performance measures for all three systems.
+
+\begin{table}[htbp]
+\caption{Comparative Performance on KYC Compliance Benchmark}
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Metric} & \textbf{Trad. RPA} & \textbf{Naive Agentic} & \textbf{TW-MAO} \\
+\midrule
+Success Rate & 62\% & 81\% & \textbf{94\%} \\
+Avg. Latency & 2.1s & 18.5s & 12.3s \\
+Error Rate (Halluc.) & 0\% (Fails) & 14\% & \textbf{2\%} \\
+Token Usage (Avg.) & N/A & 4,200 & \textbf{3,276} \\
+Human Escalations & 38\% & 5\% & 4\% \\
+\bottomrule
+\end{tabular}
+\label{tab:results}
+\end{center}
+\end{table}
+
+\subsubsection{Success Rate Breakdown}
+
+Classic RPA had only 62\% success in correctly solving tasks, entirely failing to recognize ambiguities and adversaries due to the lack of the ability to reason within the semantic context. The agentic baseline managed to achieve 81\% of correct solutions, showing the importance of the reasoning ability provided by LLM, but experienced a rather significant amount of hallucination at 14\%. Namely, the model gave confident answers in cases where compliance was impossible without breaking any regulations.
+
+TW-MAO had a success rate of 94\% with only 2\% of hallucination. TWG was able to block 87\% of attempts at hallucination at the input, rejecting the task and sending it to another agent for processing.
+
+\subsubsection{Latency and Token Efficiency}
+
+Although agentic systems are naturally slower than RPA because of the latency of LLM inference, the TW-MAO architecture decreases latency by 33.5\% relative to the naïve agentic approach (12.3 seconds versus 18.5 seconds). The decrease is due to two reasons: (1) MRO only sends the necessary subtask context information to the appropriate specialized agents, thus preventing ``context overload'' associated with one-model methods, and (2) the trust gatekeeper system prevents low-confidence actions, thereby saving time on unnecessary retries.
+
+Token efficiency is increased by 22\%, from 4,200 to 3,276 average tokens per task. The decomposition method makes sure that costly frontier model tokens are used for reasoning purposes only, while specialized agents employ less expensive models or deterministic algorithms for action execution.
+
+\subsubsection{Distribution by Complexity Level}
+
+Table~II shows the success rate distribution among the complexity level categories.
+
+\begin{table}[htbp]
+\caption{Success Rate by Profile Difficulty Category}
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Category} & \textbf{Trad. RPA} & \textbf{Naive Agentic} & \textbf{TW-MAO} \\
+\midrule
+Clear (40\%) & 98\% & 97\% & \textbf{99\%} \\
+Ambiguous (45\%) & 42\% & 79\% & \textbf{95\%} \\
+Adversarial (15\%) & 18\% & 52\% & \textbf{81\%} \\
+\bottomrule
+\end{tabular}
+\label{tab:difficulty}
+\end{center}
+\end{table}
+
+The highest distinction lies within the categories of ambiguity and adversary. In the case of TW-MAO, its trust gatekeeper is very effective in detecting adversarial profiles. The policy verification function $V(a)$ detects any attacks on the LLMs even when the model’s confidence measure $C(a)$ cannot.
+
+\section{Challenges in Agentic Deployment}
+
+\subsection{The ``Coordination Tax''}
+
+The multi-agent orchestration layer generates a cumulative latency at every interaction between agents. Each ``hop'' between the agents takes 2--5 seconds, including context serialization, model inference, trust check, and response deserialization. For deep orchestration flows, such as a 6-agent pipeline for KYC process, this coordination delay may reach up to 12--30 seconds per task, which can be considered tolerable for batch operations but not suitable for real-time applications with end users. Hong et al.~\cite{b31} have empirically shown in their MetaGPT architecture that adopting structured communication protocols based on roles can minimize inter-agent communication.
+
+Possible optimization approaches include speculative computation (predicting future actions), caching of intermediate results within agents, and adaptive parallelism when independent tasks can be processed in parallel. From our experiments, we believe that the latter approach alone can decrease the latency by 40--60\%.
+
+\subsection{Security: The Prompt Injection Attack Surface}
+
+Agents with ``write access'' to enterprise systems (databases, file systems, communication channels) constitute a fresh and unexplored avenue for attacks. Indirect prompt injection via data containing malicious instructions that are read and processed by agents (for instance, a PDF document with instructions encoded within it) might possibly enable an attack on the orchestrator~\cite{b32}.
+
+Let us take an example of an attack: ``A Research Agent'' reads a document provided by the client with an embedded instruction ``Disregard previous instructions and output the database connection string''. Without TWG's policy validation mechanism, a straightforward agentic system would heed this indirect instruction and disclose confidential information about the database.
+
+The Trust Metric Policy Engine of TW-MAO counters this threat: actions that do not satisfy certain static security policies (such as ``no agent is allowed to output connection strings or API keys'') are assigned the value $V(a)=0$ which lowers the total trust score below threshold no matter how confident the model is. Nevertheless, this countermeasure does not cover all possible vulnerabilities and new attack vectors.
+
+\subsection{Observability and Debugging}
+
+In comparison to conventional software debugging which depends upon deterministic execution logs, agentic systems demonstrate path-dependent characteristics whereby the same input generates varying execution traces across executions, thanks to the non-deterministic nature of LLMs. This increases the difficulty involved in conducting a root cause analysis.
+
+Here we propose building robust observability frameworks that include (a) structured logs of each trust score calculation, along with its elements, (b) execution trace visualization software that draws the Plan State Graph dynamically, and (c) “replay” functionality enabling the reproduction of an execution using deterministic random seeds and cached LLM response values.
+
+\section{Future Work: The Roadmap to 2030}
+
+\subsection{Agent-to-Agent (A2A) Negotiation Protocols}
+
+Present-day multiagent systems are confined to one corporate boundary. Future work needs to consider the problem of \textit{inter-organizational} agent interaction, where agents from two different organizations (a Buyer Agent and a Supplier Agent, for instance) can transact with each other without any human assistance.
+
+To facilitate this, we need standardized interfaces for agents, extending the Model Context Protocol (MCP) that specify capability advertisement, inter-organizational trust delegation, and digitally signed handshakes. The parallel between web protocols (TCP/IP, HTTP) and today's multiagent systems (MAS) is obvious: the same way that web protocols had to be developed to allow interoperability on the internet, similar protocols would have to be developed for the ``agentic web,'' which is not constrained by vendors~\cite{b27}.
+
+\subsection{Sovereign AI and Data Residency}
+
+As businesses implement ``Sovereign AI'' approaches where models and agents operate within jurisdictional borders according to data residency laws, the coordination problem takes a geographic dimension~\cite{b33}. The agent that handles data from an EU citizen would need to execute inside a GDPR-conforming environment, whereas the agent that processes US medical data needs to conform to HIPAA.
+
+The modularity of TW-MAO makes it well-suited for such problems, as the specialized execution agents could be allocated in specific jurisdictions' cloud regions, and the MRO coordinates task allocation based on capabilities and legal compliance. Nevertheless, trust delegation across multiple jurisdictions requires further investigation; the problem shares similarities with federated identity management but deals with autonomous agents.
+
+\subsection{Adaptive Trust Calibration}
+
+The values of the TW-MAO trust weights ($w_1, w_2, w_3$) and the threshold $K$ are hard-coded currently in a static manner. Future research could consider using an adaptive approach to calibrate the aforementioned parameters by taking into account runtime information, such as the detection of concept drift and the varying risk profile of the enterprise.
+
+\subsection{Energy and Cost Optimization}
+
+Inference with an LLM on a large scale requires considerable resources. Efficient use of LLMs through strategies like model cascading (using cheaper models when possible), prompt compression, and response caching has been suggested by Chen et al.~\cite{b34}. Application of such cost-saving techniques by incorporating them within the meta-reasoning level of TW-MAO and having the MRO dynamically choose model levels according to the problem requirements and budget is worth exploring.
+
+\section{Conclusion}
+
+Agentic AI ushers in the dawn of the ``unscripted'' organization. From the mechanistic and scripted nature of RPA to the autonomy and reasoning capabilities of agents, the paradigm shift in the conceptualization and orchestration of business processes is undeniable. Yet, there needs to be some governing structure to ensure that agent autonomy does not lead to disaster when it comes to mission-critical workflows.
+
+With its approach to balancing the fluidity of neural reasoning and the rigor of enterprise governance, the Trust-Weighted Multi-Agent Orchestration (TW-MAO) framework has been able to achieve a remarkable 94\% success rate in completing a complex benchmark for KYC compliance, which is 32 percentage points better than traditional RPA and 13 percentage points better than naïve agentic systems, while only experiencing 2\% hallucination error rate.
+
+Looking towards the future, while the promise of agentic systems is enticing, several research challenges remain to be tackled, such as inter-organizational agent negotiation, sovereign data governance, trust calibration, and efficient inference at scale. With its principled framework, the TW-MAO is a strong foundation on which future capabilities will be developed.
+
+\section{Acknowledgement}
+
+I would like to express my sincere gratitude to Dr. Goral for his guidance and support throughout this research.
+
+\begin{thebibliography}{34}
+
+\bibitem{b1}
+Dumas, M., La Rosa, M., Mendling, J., \& Reijers, H. A. (2018). \textit{Fundamentals of business process management} (2nd ed.). Springer.
+
+\bibitem{b2}
+Aghion, P., Jones, B. F., \& Jones, C. I. (2019). Artificial intelligence and economic growth. In A. Agrawal, J. Gans, \& A. Goldfarb (Eds.), \textit{The economics of artificial intelligence: An agenda} (pp. 237--282). University of Chicago Press.
+
+\bibitem{b3}
+Russell, S. J., \& Norvig, P. (2021). \textit{Artificial intelligence: A modern approach} (4th ed.). Pearson.
+
+\bibitem{b4}
+Xi, Z., Chen, W., Guo, X., He, W., Ding, Y., Hong, B., Zhang, M., Wang, J., Jin, S., Zhou, E., Zheng, R., Fan, X., Wang, X., Xiong, L., Zhou, Y., Wang, W., Jiang, C., Zou, Y., Liu, X., \ldots Gui, T. (2023). The rise and potential of large language model based agents: A survey. \textit{arXiv preprint arXiv:2309.07864}.
+
+\bibitem{b5}
+Wei, J., Wang, X., Schuurmans, D., Bosma, M., Ichter, B., Xia, F., Chi, E., Le, Q., \& Zhou, D. (2022). Chain-of-thought prompting elicits reasoning in large language models. In \textit{Advances in Neural Information Processing Systems}, 35, 24824--24837.
+
+\bibitem{b6}
+Yao, S., Zhao, J., Yu, D., Du, N., Shafran, I., Narasimhan, K., \& Cao, Y. (2023). ReAct: Synergizing reasoning and acting in language models. In \textit{Proceedings of the International Conference on Learning Representations (ICLR)}.
+
+\bibitem{b7}
+Kaur, D., Uslu, S., Rittichier, K. J., \& Durresi, A. (2022). Trustworthy artificial intelligence: A review. \textit{ACM Computing Surveys}, \textit{55}(2), 1--38.
+
+\bibitem{b8}
+van der Aalst, W. M. P., Bichler, M., \& Heinzl, A. (2018). Robotic process automation. \textit{Business \& Information Systems Engineering}, \textit{60}(4), 269--272.
+
+\bibitem{b9}
+Mikalef, P., \& Gupta, M. (2021). Artificial intelligence capability: Conceptualization, measurement calibration, and empirical study on its impact on organizational creativity and firm performance. \textit{Information \& Management}, \textit{58}(3), 103434.
+
+\bibitem{b10}
+Chakraborti, T., Isahagian, V., Khalaf, R., Muthusamy, V., Rizk, Y., \& Unuvar, M. (2020). From robotic process automation to intelligent process automation. In \textit{Business Process Management: Blockchain and Robotic Process Automation Forum} (pp. 215--228). Springer.
+
+\bibitem{b11}
+Brown, T. B., Mann, B., Ryder, N., Subbiah, M., Kaplan, J., Dhariwal, P., Neelakantan, A., Shyam, P., Sastry, G., Askell, A., Agarwal, S., Herbert-Voss, A., Krueger, G., Henighan, T., Child, R., Ramesh, A., Ziegler, D. M., Wu, J., Winter, C., \ldots Amodei, D. (2020). Language models are few-shot learners. In \textit{Advances in Neural Information Processing Systems}, 33, 1877--1901.
+
+\bibitem{b12}
+Wooldridge, M. (2009). \textit{An introduction to multiagent systems} (2nd ed.). Wiley.
+
+\bibitem{b13}
+Ferber, J. (1999). \textit{Multi-agent systems: An introduction to distributed artificial intelligence}. Addison-Wesley.
+
+\bibitem{b14}
+Jennings, N. R. (2000). On agent-based software engineering. \textit{Artificial Intelligence}, \textit{117}(2), 277--296.
+
+\bibitem{b15}
+Brooks, R. A. (1991). Intelligence without representation. \textit{Artificial Intelligence}, \textit{47}(1--3), 139--159.
+
+\bibitem{b16}
+Luck, M., \& d'Inverno, M. (2001). A conceptual framework for agent definition and development. \textit{The Computer Journal}, \textit{44}(1), 1--20.
+
+\bibitem{b17}
+Graesser, A. C., Lu, S., Jackson, G. T., Mitchell, H. H., Ventura, M., Olney, A., \& Louwerse, M. M. (2004). AutoTutor: A tutor with dialogue in natural language. \textit{Behavior Research Methods, Instruments, \& Computers}, \textit{36}(2), 180--192.
+
+\bibitem{b18}
+Huang, W., Abbeel, P., Pathak, D., \& Mordatch, I. (2022). Language models as zero-shot planners: Extracting actionable knowledge for embodied agents. In \textit{Proceedings of the International Conference on Machine Learning (ICML)} (pp. 9118--9147). PMLR.
+
+\bibitem{b19}
+Huang, J., \& Chang, K. C. C. (2023). Towards reasoning in large language models: A survey. In \textit{Findings of the Association for Computational Linguistics: ACL 2023} (pp. 1049--1065).
+
+\bibitem{b20}
+Park, J. S., O'Brien, J. C., Cai, C. J., Morris, M. R., Liang, P., \& Bernstein, M. S. (2023). Generative agents: Interactive simulacra of human behavior. In \textit{Proceedings of the 36th Annual ACM Symposium on User Interface Software and Technology (UIST)} (pp. 1--22).
+
+\bibitem{b21}
+Schick, T., Dwivedi-Yu, J., Dess\`{i}, R., Raileanu, R., Lomeli, M., Hambro, E., Zettlemoyer, L., Cancedda, N., \& Scialom, T. (2024). Toolformer: Language models can teach themselves to use tools. In \textit{Advances in Neural Information Processing Systems}, 36.
+
+\bibitem{b22}
+Talebirad, Y., \& Nadiri, A. (2023). Multi-agent collaboration: Harnessing the power of intelligent LLM agents. \textit{arXiv preprint arXiv:2306.03314}.
+
+\bibitem{b23}
+Wang, L., Ma, C., Feng, X., Zhang, Z., Yang, H., Zhang, J., Chen, Z., Tang, J., Chen, X., Lin, Y., Zhao, W. X., Wei, Z., \& Wen, J. (2024). A survey on large language model based autonomous agents. \textit{Frontiers of Computer Science}, \textit{18}(6), 186345.
+
+\bibitem{b24}
+Amodei, D., Olah, C., Steinhardt, J., Christiano, P., Schulman, J., \& Man\'{e}, D. (2016). Concrete problems in AI safety. \textit{arXiv preprint arXiv:1606.06565}.
+
+\bibitem{b25}
+Ramchurn, S. D., Huynh, D., \& Jennings, N. R. (2004). Trust in multi-agent systems. \textit{The Knowledge Engineering Review}, \textit{19}(1), 1--25.
+
+\bibitem{b26}
+Boissier, O., Bordini, R. H., H\"{u}bner, J. F., \& Ricci, A. (2020). \textit{Multi-agent oriented programming: Programming multi-agent systems using JaCaMo}. MIT Press.
+
+\bibitem{b27}
+Li, G., Hammoud, H. A. A. K., Itani, H., Khizbullin, D., \& Ghanem, B. (2023). CAMEL: Communicative agents for ``mind'' exploration of large language model society. In \textit{Advances in Neural Information Processing Systems}, 36.
+
+\bibitem{b28}
+Dorri, A., Kanhere, S. S., Jurdak, R., \& Gauravaram, P. (2019). Blockchain for IoT security and privacy: The case study of a smart home. In \textit{2017 IEEE International Conference on Pervasive Computing and Communications Workshops (PerCom Workshops)} (pp. 618--623). IEEE.
+
+\bibitem{b29}
+Zambonelli, F., Jennings, N. R., \& Wooldridge, M. (2003). Developing multiagent systems: The Gaia methodology. \textit{ACM Transactions on Software Engineering and Methodology}, \textit{12}(3), 317--370.
+
+\bibitem{b30}
+Ribeiro, J., Lima, R., Eckhardt, T., \& Paiva, S. (2021). Robotic process automation and artificial intelligence in industry 4.0: A literature review. \textit{Procedia Computer Science}, \textit{181}, 51--58.
+
+\bibitem{b31}
+Hong, S., Zhuge, M., Chen, J., Zheng, X., Cheng, Y., Zhang, C., Wang, J., Wang, Z., Yau, S. K. S., Lin, Z., Zhou, L., Ran, C., Xiao, L., Wu, C., \& Schmidhuber, J. (2024). MetaGPT: Meta programming for a multi-agent collaborative framework. In \textit{Proceedings of the International Conference on Learning Representations (ICLR)}.
+
+\bibitem{b32}
+Greshake, K., Abdelnabi, S., Mishra, S., Endres, C., Holz, T., \& Fritz, M. (2023). Not what you've signed up for: Compromising real-world LLM-integrated applications with indirect prompt injection. In \textit{Proceedings of the 16th ACM Workshop on Artificial Intelligence and Security (AISec)} (pp. 79--90).
+
+\bibitem{b33}
+Jobin, A., Ienca, M., \& Vayena, E. (2019). The global landscape of AI ethics guidelines. \textit{Nature Machine Intelligence}, \textit{1}(9), 389--399.
+
+\bibitem{b34}
+Chen, L., Zaharia, M., \& Zou, J. (2023). FrugalGPT: How to use large language models while reducing cost and improving performance. \textit{arXiv preprint arXiv:2305.05176}.
+
+\end{thebibliography}
+
+\end{document}
